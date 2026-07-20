@@ -1,75 +1,88 @@
 # Cricket Scoreboard & Voice Commentary
 
-A live cricket scoreboard and accessibility-focused voice commentary system for PlayHQ scoring sessions.
+This is a live cricket scoreboard with spoken commentary.
 
-The desktop application reads an authenticated PlayHQ scorer session from a local Chrome DevTools connection, preserves a conventional match-summary display, detects cricket events, and publishes a responsive local-network scoreboard for phones and televisions. Commentary can be spoken on Windows or independently by connected phones.
+I built it around the PlayHQ scoring system used for our local cricket games. It reads the scorer's live Chrome session, works out what has happened, and sends a short commentary line to phones connected to the same local Wi-Fi.
 
-## Why It Exists
+The main reason for building it was simple: people should not have to keep looking at a scoreboard to follow the game.
 
-Community cricket scoring is highly visual. Spectators who cannot continually watch the screen can miss runs, wickets, bowling changes, breaks, and match context. This project turns scorer-session changes into short spoken updates and makes the same live state available to phones around the ground over local Wi-Fi.
+## What It Does
 
-## Highlights
+- Shows the live score, batters and bowler
+- Detects runs, extras and wickets
+- Announces the end of an over
+- Recognises maidens, bowling changes and new batters
+- Announces toss, breaks, innings changes and results
+- Gives run-rate and partnership updates
+- Runs a phone and TV page at `/tv`
+- Lets each phone speak the commentary using its own browser voice
+- Can also use Windows speech on the main PC
+- Keeps a debug log so I can see why a line was spoken
+- Lets me edit and add commentary responses
 
-- Live PlayHQ scorer-session extraction through Chrome DevTools
-- Desktop Tkinter match summary and commentary debug panel
-- Responsive phone and TV scoreboard at `/tv`
-- Browser speech on each connected phone
-- Windows `System.Speech` commentary through PowerShell
-- Event detection for runs, extras, wickets, over completion, innings changes, game result, toss, breaks, maidens, bowling changes, partnerships, and run-rate updates
-- Editable commentary response variants
-- Viewer count and scrolling event log
-- English commentary with optional Hindi phone commentary
+## How I Built It
 
-## Build Week And Codex
+I drove the build by running test games in PlayHQ and entering real scoring events.
 
-This project began as a working PlayHQ match-summary and Chrome extraction prototype before OpenAI Build Week. The pre-existing baseline could display live match information and had early commentary experiments.
+When something was wrong, I copied the event log or took a screenshot and explained what should have happened. Examples included:
 
-During the Build Week submission period, I used Codex to meaningfully extend and prepare the project by:
+- The wrong batter being named after a single
+- A wide being treated as a batter's run
+- A dot ball being called a single
+- End-of-over commentary arriving too late
+- The same bowler being announced more than once
+- A maiden being announced when runs had been scored
+- Wickets naming the incoming batter instead of the dismissed batter
+- Phone layouts being too wide for the screen
 
-- Reworking the phone scoreboard into a responsive single-column layout that fits narrow devices
-- Improving compact bowler presentation so names and `O-M-R-W` figures remain readable on one line
-- Preserving independent browser speech controls for each connected phone
-- Hardening the public release by removing embedded PlayHQ identifiers and moving configuration to environment variables or manual entry
-- Separating the competition repository from development backups, browser profiles, logs, and scorer-session artifacts
-- Producing installation, architecture, privacy, local-network, and judging documentation
-- Compiling and repeatedly validating the application after each change
+I made the decisions about the cricket logic and the words I wanted people to hear. Codex helped me find the relevant code, make the changes, restart the program and check for errors.
 
-### How Codex Helped
+Most of the work was done in small steps while I tested the program against the scorer screen. If a change did not work, I supplied the next log and we tried again. That process is why the program has a large debug panel and a lot of event deduplication.
 
-Codex acted as a pair programmer throughout an iterative, match-driven workflow. I supplied live scoring observations, screenshots, expected cricket terminology, and event logs. Codex traced the relevant state and rendering paths, proposed focused changes, edited the Python/HTML/CSS/JavaScript implementation, restarted the application, and checked for syntax or runtime failures.
+## Build Week Work
 
-Codex accelerated:
+The project existed before OpenAI Build Week. Before Build Week, I already had a working PlayHQ match-summary program, Chrome extraction and early voice commentary.
 
-- Diagnosis of timing and state-deduplication problems from commentary logs
-- Translation of scorer-screen transitions into deterministic event rules
-- Responsive phone layout work embedded inside the Python HTTP server
-- Safe repository preparation and credential review
-- Documentation of a complex Windows, Chrome, PlayHQ, and local-Wi-Fi workflow
+During Build Week I used Codex to:
 
-### Human Product And Engineering Decisions
+- Rework the phone page so it fits a narrow mobile screen
+- Fix the bowler display so the name and figures stay on one line
+- Check that phone voice still worked independently on connected devices
+- Remove my PlayHQ identifiers from the public version
+- Move public configuration to environment variables or manual entry
+- Separate the release from my backups, browser data and match logs
+- Compile and check the public version
+- Prepare this repository and its instructions
 
-I retained control of the cricket behavior and final wording. Key decisions I made included:
+I made the product decisions and tested the results. Codex was the coding partner that helped turn those decisions and test results into working changes.
 
-- Commentary should be short enough to remain useful during rapid scoring
-- The scorer's existing display must continue working while voice is added
-- Phones should synthesize speech locally rather than stream PC audio
-- End-of-over commentary should follow authoritative scorer screens rather than unreliable score inference
-- Bowler changes, wickets, maidens, partnerships, breaks, innings changes, and results require separate state and deduplication rules
-- The public repository must not contain scorer credentials, browser profiles, or match logs
+The main Codex task and its `/feedback` Session ID are supplied with the Devpost entry.
 
-The primary evidence of this collaboration is the timestamped Codex build task supplied with the Devpost submission, together with the Build Week commit history and this change record.
+## Demo And Testing
+
+The demonstration video is part of the Devpost submission. I will add the public YouTube link here when the final video is uploaded.
+
+This is not an easy project for judges to run against a live game. Full operation needs:
+
+- An authorised PlayHQ scorer login
+- Access to a game that is being scored
+- PlayHQ organisation details
+- Chrome running in debugging mode
+- Phones on the same local network
+
+I cannot include those third-party credentials or provide access to a live match. The video is the best way to see the full system working.
 
 ## Requirements
 
-- Windows 10 or 11 for desktop `System.Speech`
+- Windows 10 or 11
 - Python 3.10 or newer
 - Google Chrome
-- A valid PlayHQ scorer login and access to the target match
-- Phones or TVs connected to the same local network for remote viewing
+- PlayHQ scorer access for a live test
+- Phones or TVs on the same network for the remote scoreboard
 
-The scoreboard and browser voice page can be adapted for other platforms. Windows desktop speech specifically uses `System.Speech`.
+Windows speech uses `System.Speech`. Phone speech is generated by the phone's browser.
 
-## Installation
+## Install
 
 ```powershell
 git clone https://github.com/durtSIan/cricket-scoreboard-voice-commentary.git
@@ -79,9 +92,9 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-## Start Chrome Debug Mode
+## Start Chrome
 
-Close existing Chrome windows, then launch a dedicated scorer session:
+Close other Chrome windows and start a separate scorer window:
 
 ```powershell
 $chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
@@ -94,7 +107,7 @@ $arguments = @(
 Start-Process -FilePath $chrome -ArgumentList $arguments
 ```
 
-Sign in to PlayHQ and open the required scoring session in that Chrome window.
+Sign in to PlayHQ and open the scoring session in that Chrome window.
 
 ## Run
 
@@ -102,7 +115,7 @@ Sign in to PlayHQ and open the required scoring session in that Chrome window.
 python app.py
 ```
 
-Enter the PlayHQ API key and organisation ID in the desktop form, or provide them as environment variables:
+Enter the API key and organisation ID in the program, or set:
 
 ```powershell
 $env:PLAYHQ_API_KEY = "your-api-key"
@@ -111,65 +124,46 @@ $env:PLAYHQ_ORGANISATION_ID = "your-organisation-id"
 python app.py
 ```
 
-Do not commit real credentials.
+Real credentials must not be committed to the repository.
 
-## Demonstration And Judging
+## Phone Page
 
-The public demonstration video is provided in the Devpost submission. A direct YouTube link will also be added here once the final video is published.
+The program starts a local server on port `8080`. It displays the correct local address in the main window.
 
-Judges are not expected to reproduce a live match environment. Full live operation requires:
-
-- An authorised PlayHQ scorer account
-- Permission to access an actively scored match
-- Organisation-specific PlayHQ configuration
-- A dedicated local Chrome debugging session
-- Phones or televisions connected to the same local network
-
-Those third-party credentials and live-match permissions cannot be distributed with this repository. The video demonstrates the working scorer extraction, desktop debug panel, responsive phone scoreboard, and phone-generated commentary.
-
-## Phone And TV Access
-
-The application starts a local HTTP server on port `8080`. Open the URL shown beside **TV URL** on another device connected to the same network:
+On a phone connected to the same network, open:
 
 ```text
 http://YOUR-PC-IP:8080/tv
 ```
 
-Tap **Enable Phone Voice** once on each phone. Browser security requires this user interaction before speech can begin.
+Tap **Enable Phone Voice** once. Browsers require that tap before they allow speech.
 
-## Commentary Debug Panel
+## How It Works
 
-The desktop panel shows:
+1. The desktop program uses Tkinter.
+2. Playwright connects to Chrome at `127.0.0.1:9222`.
+3. The program reads the scorer page and event feed.
+4. It compares the new state with the previous state.
+5. It creates and deduplicates commentary events.
+6. A small HTTP server sends the score and commentary to connected phones.
+7. Windows or the phone browser speaks the line.
 
-- Latest event type and commentary line
-- Detection and spoken timestamps
-- Source mode
-- Scrolling commentary and extraction debug log
-- Voice enable, test phrase, and clear-log controls
-- Editable commentary response variants
+## PlayHQ And Privacy
 
-## Architecture
+PlayHQ is a third-party scoring platform. This project is independent and is not affiliated with or endorsed by PlayHQ.
 
-1. Tkinter hosts the desktop match summary and configuration.
-2. Playwright connects to Chrome on `127.0.0.1:9222`.
-3. The scorer-session DOM and event feed are normalized into match state.
-4. Stateful event logic deduplicates and classifies commentary events.
-5. A threaded local HTTP server publishes JSON state and the responsive `/tv` page.
-6. Windows or browser speech synthesis speaks the resulting short commentary.
+Anyone using the program is responsible for having permission to access the scorer session and its data.
 
-## Privacy And Security
+Do not publish:
 
-- The application connects only to the local Chrome debugging endpoint unless fetching PlayHQ data.
-- Chrome debugging exposes the dedicated browser session to local software. Use a separate Chrome profile and close it after scoring.
-- Never commit API keys, client secrets, browser profiles, logs, or scorer-session data.
+- API keys or client secrets
+- Chrome debugging profiles
+- Match logs containing player information
+- Private scorer-session data
 
-## Third-Party Notice
+## Build Week
 
-PlayHQ is a third-party scoring platform. This is an independent prototype and is not affiliated with, endorsed by, or sponsored by PlayHQ. Users are responsible for ensuring that they are authorised to access scorer sessions and use any third-party data or services involved.
-
-## Competition
-
-Prepared as a Cricket Scoreboard & Voice Commentary entry for OpenAI Build Week in the **Apps for Your Life** track.
+This is my **Apps for Your Life** entry for OpenAI Build Week.
 
 ## License
 
